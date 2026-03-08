@@ -28,13 +28,20 @@ jobs:
         working-directory: ios
         run: tuist generate --no-open
 
-      - name: Build (Simulator)
+      - name: Build and Test (Take Screenshot)
+        working-directory: ios
         run: |
           xcodebuild \
-            -project ios/MyPost.xcodeproj \
+            -project MyPost.xcodeproj \
             -scheme MyPost \
             -configuration Debug \
             -sdk iphonesimulator \
-            -destination 'platform=iOS Simulator,name=iPhone 15' \
-            clean build
+            -destination 'platform=iOS Simulator,name=iPhone 15,OS=17.2' \
+            clean build-for-testing
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyPost-Simulator-Build
+          path: ios/build/Build/Products/Debug-iphonesimulator/MyPost.app
 

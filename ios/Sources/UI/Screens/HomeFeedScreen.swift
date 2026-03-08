@@ -10,28 +10,37 @@ struct HomeFeedScreen: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                LazyVStack(spacing: 14) {
-                    ForEach(posts) { post in
-                        PostCardView(
-                            post: post,
-                            onOpenComments: {
-                                selectedPost = post
-                                isCommentsPresented = true
-                            }
-                        )
-                        .padding(.horizontal, 16)
+            ZStack {
+                // Background Gradient
+                Color.black.ignoresSafeArea()
+                
+                ScrollView {
+                    LazyVStack(spacing: 20) {
+                        ForEach(posts) { post in
+                            PostCardView(
+                                post: post,
+                                onOpenComments: {
+                                    selectedPost = post
+                                    isCommentsPresented = true
+                                }
+                            )
+                            .padding(.horizontal, 16)
+                        }
                     }
+                    .padding(.top, 20)
+                    .padding(.bottom, 100)
                 }
-                .padding(.top, 12)
             }
             .navigationTitle("MyPost")
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarBackground(VisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark)), for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         seedIfNeeded()
                     } label: {
                         Image(systemName: "sparkles")
+                            .foregroundColor(.blue)
                     }
                 }
             }
@@ -40,6 +49,7 @@ struct HomeFeedScreen: View {
                     CommentsSheet(post: selectedPost)
                         .presentationDetents([.medium, .large])
                         .presentationDragIndicator(.visible)
+                        .presentationBackgroundInteraction(.enabled)
                 }
             }
         }
@@ -48,13 +58,15 @@ struct HomeFeedScreen: View {
     private func seedIfNeeded() {
         guard posts.isEmpty else { return }
 
-        let me = UserProfile(username: "mypost", displayName: "MyPost")
+        let me = UserProfile(username: "mypost", displayName: "MyPost Official", bio: "Building the future of social networks.")
         modelContext.insert(me)
 
-        for i in 0..<12 {
-            let post = Post(text: "Demo post #\(i + 1) — smooth glass UI feed.", author: me)
-            modelContext.insert(post)
-        }
+        let p1 = Post(text: "Welcome to MyPost! This is the Liquid Glass UI you were looking for. Smooth, blurry, and native. ✨", author: me)
+        let p2 = Post(text: "Try dragging this card or swiping it to the left to see Telegram-style gestures in action! 🚀", author: me)
+        p2.mediaFileName = "demo_image"
+        
+        modelContext.insert(p1)
+        modelContext.insert(p2)
 
         try? modelContext.save()
     }
